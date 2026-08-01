@@ -1,0 +1,30 @@
+{
+  "sentence-transformers/all-MiniLM-L6-v2": {
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "configured_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "matches_config": false,
+    "note": "bi-encoder, 384-dim, used for retrieval + triage prototypes + grounding",
+    "download_seconds": 53.58
+  },
+  "cross-encoder/ms-marco-MiniLM-L-6-v2": {
+    "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+    "configured_revision": "ce0834f22110de6d9222af7a7a03628121708969",
+    "matches_config": false,
+    "note": "cross-encoder reranker over the top-k dense candidates",
+    "download_seconds": 41.38
+  },
+  "Qwen/Qwen2.5-1.5B-Instruct": {
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "configured_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "matches_config": true,
+    "note": "instruction-tuned causal LM, bf16 on MPS / fp32 on CPU",
+    "download_seconds": 554.2
+  },
+  "Qwen/Qwen2.5-0.5B-Instruct": {
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "configured_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "matches_config": true,
+    "note": "smaller generator for low-RAM machines; weaker instruction following",
+    "download_seconds": 317.54
+  }
+}
