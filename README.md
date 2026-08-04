@@ -24,6 +24,12 @@ python3.12 -m venv .venv && ./.venv/bin/pip install -r requirements.txt && ./.ve
 ./.venv/bin/python -m orbitdesk_agent --offline -v ask "I am a read-only Viewer. Can I create an API credential?"
 ```
 
+Or open the demo chat UI:
+
+```bash
+./.venv/bin/python -m orbitdesk_agent --offline serve
+```
+
 Other entry points:
 
 ```bash
@@ -41,10 +47,11 @@ Other entry points:
 | Command | What it does |
 |---|---|
 | `ask "<question>"` | Answer any natural-language question |
+| `serve` | Demo chat UI at `http://127.0.0.1:8000` |
 | `samples` | Run the five supplied `sample_questions.json` |
 | `demo --save` | Run the seven demonstration cases and check each took its expected graph path |
 | `models --load` | Print pinned models and revisions, and measure load times |
-| `pytest -q` | 84 tests, no models loaded, ~0.15 s |
+| `pytest -q` | 87 tests, no models loaded, ~0.2 s |
 
 Useful flags: `-v` (node-by-node log), `--json` / `--full-json`, `--fast` (0.5B generator),
 `--device cpu|mps|cuda`, `--stub` (model-free runtime), `--offline`.
@@ -73,7 +80,7 @@ other, and is kept only as a low-RAM fallback.
 
 ### Measured on the development machine
 
-Apple MacBook Air (M2, 8 cores, 16 GB unified memory), macOS 15.1, PyTorch 2.8 on Metal (MPS).
+Apple MacBook Air (M2, 8 cores, 16 GB unified memory), macOS 26.1, PyTorch 2.8 on Metal (MPS).
 
 Measured with `models --load` and `demo --save`:
 
@@ -132,6 +139,48 @@ PASS: the full pipeline ran with no network access.
 ```
 
 ---
+
+## The demo chat UI
+
+```bash
+./.venv/bin/python -m orbitdesk_agent --offline serve
+```
+
+A support-desk chat front end for the same agent, at `http://127.0.0.1:8000`. It exists to show
+what the workflow feels like in a real conversation rather than in a terminal — the CLI, the tests
+and every other entry point are unchanged and still work exactly as before.
+
+**Standard library only.** [`server.py`](src/orbitdesk_agent/server.py) is a `ThreadingHTTPServer`,
+not FastAPI. The web demo therefore adds **zero dependencies** and inherits the offline guarantee:
+it binds to localhost, serves one self-contained HTML file with no CDN links, and calls the same
+`SupportAgent` the CLI uses. Models load once at startup, and a lock serialises runs so two requests
+never interleave inside the generator.
+
+**It streams the graph.** A question takes 10–40 s, so an indefinite spinner would look broken.
+`SupportAgent.answer_stream()` wraps `graph.stream(stream_mode="values")` and emits each node as it
+completes over Server-Sent Events, which the page renders as a checklist:
+
+```
+✓ Understanding the request          (triage)
+✓ Searching the documentation        (retrieve)
+✓ Drafting an answer                 (generate)
+✓ Checking it against the sources    (verify)
+◌ Revising — the first draft failed a check   (revise)
+```
+
+That is the real graph walking, not a canned animation. Ask the personal-token question and you can
+watch the revision path fire live.
+
+Each answer shows its route badge, the answer, any warnings (e.g. superseded material excluded),
+collapsible sources with their passage anchors and excerpts, and a footer with the graph path,
+revision count, confidence and latency.
+
+**One bug worth recording**, since it is the kind that looks like it works: the SSE response
+originally sent `Connection: keep-alive`. With no `Content-Length` and no chunked encoding, closing
+the socket is the *only* end-of-stream signal the browser gets — so the first answer rendered fine,
+but the fetch reader never reported `done`, the page's `busy` flag never cleared, and the composer
+locked up after exactly one message. `Connection: close` fixes it. Three tests in
+`TestStreaming` now assert that a stream terminates and reports the same path as `answer()`.
 
 ## The graph
 
@@ -331,7 +380,7 @@ and KB-008, because asking for the *wrong* fields is a real failure mode and the
 ./.venv/bin/python -m pytest -q
 ```
 
-84 tests, ~0.15 s, no model downloads, no network.
+87 tests, ~0.2 s, no model downloads, no network.
 
 **`test_routing.py` is the assignment's required routing test.** It works at two levels:
 
@@ -443,7 +492,9 @@ src/orbitdesk_agent/
   graph.py         LangGraph wiring + conditional routing functions
   render.py        human-readable output
   cli.py           command line interface
-tests/             84 tests, model-free
+  server.py        stdlib HTTP + SSE server for the demo chat UI
+web/index.html     the chat front end (self-contained, no CDN)
+tests/             87 tests, model-free
 scripts/           download_models.py, make_diagram.py, verify_offline.py
 outputs/           saved runs (json + markdown + console transcripts)
 docs/              graph.png, starter_pack_README.md

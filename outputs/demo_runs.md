@@ -2,13 +2,13 @@
 
 | ID | Route | Path | Revisions | Latency | Confidence |
 |---|---|---|---|---|---|
-| Q-002 | `answerable` | triage → retrieve → generate → verify → finalize | 0 | 12603 ms | 0.77 |
-| Q-001 | `answerable` | triage → retrieve → generate → verify → finalize | 0 | 42787 ms | 0.88 |
-| Q-003 | `requires_clarification` | triage → clarify → finalize | 0 | 277 ms | 0.83 |
-| Q-005 | `out_of_scope` | triage → refuse → finalize | 0 | 274 ms | 0.81 |
-| D-005 | `answerable` | triage → retrieve → generate → verify → revise → verify → finalize | 1 | 42580 ms | 0.80 |
-| Q-004 | `requires_escalation` | triage → retrieve → generate → verify → finalize | 0 | 8529 ms | 0.78 |
-| D-007 | `safe_failure` | triage → retrieve → safe_failure → finalize | 0 | 405 ms | 0.95 |
+| Q-002 | `answerable` | triage → retrieve → generate → verify → finalize | 0 | 14709 ms | 0.77 |
+| Q-001 | `answerable` | triage → retrieve → generate → verify → finalize | 0 | 35641 ms | 0.88 |
+| Q-003 | `requires_clarification` | triage → clarify → finalize | 0 | 348 ms | 0.83 |
+| Q-005 | `out_of_scope` | triage → refuse → finalize | 0 | 167 ms | 0.81 |
+| D-005 | `answerable` | triage → retrieve → generate → verify → revise → verify → finalize | 1 | 29863 ms | 0.80 |
+| Q-004 | `requires_escalation` | triage → retrieve → generate → verify → finalize | 0 | 5816 ms | 0.78 |
+| D-007 | `safe_failure` | triage → retrieve → safe_failure → finalize | 0 | 309 ms | 0.95 |
 
 ## Q-002 — `answerable`
 

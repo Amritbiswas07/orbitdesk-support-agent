@@ -10,3 +10,6 @@ __pycache__/
 # `models.lock.json` records exactly which revisions were used.
 hf_cache/
 .claude/
+
+# Personal recording notes, not part of the deliverable.
+docs/video_script.md

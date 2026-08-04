@@ -13,8 +13,30 @@ import logging
 import os
 import sys
 import time
+import warnings
 from pathlib import Path
 from typing import Any
+
+def _silence_langgraph_notice() -> None:
+    """Hide LangGraph's pending-deprecation notice about a default it plans to
+    change. Nothing here relies on that default, and the notice is otherwise the
+    first thing printed on every run.
+
+    The import order matters: `langchain_core` re-registers its own warning
+    filters when it loads, which overrides anything set earlier. So it has to be
+    imported *first*, and the filter registered after it.
+
+    This lives in the CLI, not the library — suppressing warnings on someone
+    else's behalf is an application decision.
+    """
+    try:
+        import langchain_core._api.deprecation  # noqa: F401
+    except ImportError:  # pragma: no cover - langgraph always ships it
+        return
+    warnings.filterwarnings("ignore", category=PendingDeprecationWarning)
+
+
+_silence_langgraph_notice()
 
 from .config import OUTPUT_DIR, SAMPLE_QUESTIONS_PATH
 from .render import render
@@ -203,6 +225,17 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    """Serve the demo chat UI on localhost."""
+    from .server import check_port_free, serve
+
+    # Before loading 3 GB of models, not after.
+    check_port_free(args.host, args.port)
+    agent = _build_agent(args)
+    serve(agent=agent, host=args.host, port=args.port, open_browser=not args.no_browser)
+    return 0
+
+
 def cmd_models(args: argparse.Namespace) -> int:
     """Report pinned models, resolved revisions and measured load times."""
     from .config import all_model_pins
@@ -257,6 +290,12 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--only", nargs="*", help="restrict to specific case ids, e.g. D-005")
     demo.add_argument("--save", action="store_true", help="write results to outputs/")
     demo.set_defaults(func=cmd_demo)
+
+    serve = sub.add_parser("serve", help="run the demo chat web UI on localhost")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    serve.set_defaults(func=cmd_serve)
 
     models = sub.add_parser("models", help="show pinned model names, revisions and load times")
     models.add_argument("--load", action="store_true", help="actually load them and measure")
