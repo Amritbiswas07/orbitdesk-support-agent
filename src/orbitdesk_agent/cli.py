@@ -203,6 +203,15 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    """Serve the demo chat UI on localhost."""
+    from .server import serve
+
+    agent = _build_agent(args)
+    serve(agent=agent, host=args.host, port=args.port, open_browser=not args.no_browser)
+    return 0
+
+
 def cmd_models(args: argparse.Namespace) -> int:
     """Report pinned models, resolved revisions and measured load times."""
     from .config import all_model_pins
@@ -257,6 +266,12 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--only", nargs="*", help="restrict to specific case ids, e.g. D-005")
     demo.add_argument("--save", action="store_true", help="write results to outputs/")
     demo.set_defaults(func=cmd_demo)
+
+    serve = sub.add_parser("serve", help="run the demo chat web UI on localhost")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    serve.set_defaults(func=cmd_serve)
 
     models = sub.add_parser("models", help="show pinned model names, revisions and load times")
     models.add_argument("--load", action="store_true", help="actually load them and measure")

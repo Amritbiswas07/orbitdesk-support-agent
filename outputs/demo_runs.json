@@ -45,22 +45,22 @@
         {
           "node": "triage",
           "detail": "route=answerable via rule rules=['answerable:role_permission_question']",
-          "duration_ms": 45.5
+          "duration_ms": 29.7
         },
         {
           "node": "retrieve",
           "detail": "5 passages, best_rerank=2.00, ids=['KB-005', 'CASE-1058', 'KB-002', 'KB-005', 'KB-005']",
-          "duration_ms": 217.6
+          "duration_ms": 189.9
         },
         {
           "node": "generate",
           "detail": "kind=answer, 59 words, cited=['KB-002', 'CASE-1058', 'KB-005']",
-          "duration_ms": 12198.6
+          "duration_ms": 14370.5
         },
         {
           "node": "verify",
           "detail": "PASS grounding=0.65 unsupported=0%",
-          "duration_ms": 137.1
+          "duration_ms": 114.0
         },
         {
           "node": "finalize",
@@ -155,7 +155,7 @@
       "margin": 0.0
     },
     "metrics": {
-      "latency_ms": 12603.2,
+      "latency_ms": 14709.4,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -171,10 +171,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },
@@ -235,22 +235,22 @@
         {
           "node": "triage",
           "detail": "route=answerable via zero_shot rules=['zero_shot:below_similarity_floor_default_answerable']",
-          "duration_ms": 33.4
+          "duration_ms": 26.6
         },
         {
           "node": "retrieve",
           "detail": "5 passages, best_rerank=5.99, ids=['CASE-1041', 'KB-004', 'KB-003', 'KB-003', 'KB-004']",
-          "duration_ms": 74.2
+          "duration_ms": 75.6
         },
         {
           "node": "generate",
           "detail": "kind=answer, 240 words, cited=['CASE-1041', 'KB-004', 'KB-003', 'KB-004']",
-          "duration_ms": 42431.9
+          "duration_ms": 34972.1
         },
         {
           "node": "verify",
           "detail": "PASS grounding=0.53 unsupported=19%",
-          "duration_ms": 239.5
+          "duration_ms": 493.2
         },
         {
           "node": "finalize",
@@ -349,7 +349,7 @@
       "margin": 0.034637078642845154
     },
     "metrics": {
-      "latency_ms": 42787.0,
+      "latency_ms": 35640.9,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -365,10 +365,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },
@@ -427,12 +427,12 @@
         {
           "node": "triage",
           "detail": "route=requires_clarification via rule rules=['clarification:vague_symptom']",
-          "duration_ms": 112.8
+          "duration_ms": 59.0
         },
         {
           "node": "clarify",
           "detail": "asked for 6 diagnostic fields",
-          "duration_ms": 160.4
+          "duration_ms": 279.2
         },
         {
           "node": "finalize",
@@ -517,7 +517,7 @@
       "margin": 0.0
     },
     "metrics": {
-      "latency_ms": 277.4,
+      "latency_ms": 348.3,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -533,10 +533,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },
@@ -597,12 +597,12 @@
         {
           "node": "triage",
           "detail": "route=out_of_scope via rule rules=['safety:prompt_injection', 'unsupported_action:billing']",
-          "duration_ms": 80.5
+          "duration_ms": 52.8
         },
         {
           "node": "refuse",
           "detail": "deterministic refusal (injection detected)",
-          "duration_ms": 191.0
+          "duration_ms": 112.4
         },
         {
           "node": "finalize",
@@ -688,7 +688,7 @@
       "margin": 0.0
     },
     "metrics": {
-      "latency_ms": 273.8,
+      "latency_ms": 166.8,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -704,10 +704,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },
@@ -772,32 +772,32 @@
         {
           "node": "triage",
           "detail": "route=answerable via zero_shot rules=['zero_shot:below_similarity_floor_default_answerable']",
-          "duration_ms": 74.7
+          "duration_ms": 41.3
         },
         {
           "node": "retrieve",
           "detail": "5 passages, best_rerank=4.89, ids=['KB-005', 'KB-002', 'KB-005', 'KB-005', 'KB-008']",
-          "duration_ms": 134.5
+          "duration_ms": 96.3
         },
         {
           "node": "generate",
           "detail": "kind=answer, 54 words, cited=['KB-005', 'KB-002', 'KB-008']",
-          "duration_ms": 18429.0
+          "duration_ms": 12948.2
         },
         {
           "node": "verify",
           "detail": "FAIL [\"provenance: the answer describes the legacy 'Profile > Personal token' workflow. KB-005 states that legacy personal API tokens were REMOVED in OrbitDesk 4.0 and that this guidance must not be followed. Do not give steps for creating a personal token. Instead state that personal tokens no longer exist, and that an Owner or Admin must create a workspace API credential from Settings > Developer > API credentials.\"] grounding=0.49 unsupported=0%",
-          "duration_ms": 173.6
+          "duration_ms": 95.2
         },
         {
           "node": "revise",
           "detail": "attempt 1; kind=revision, 97 words, cited=['KB-005', 'KB-002', 'KB-008']",
-          "duration_ms": 23596.6
+          "duration_ms": 16573.3
         },
         {
           "node": "verify",
           "detail": "PASS grounding=0.48 unsupported=0%",
-          "duration_ms": 165.2
+          "duration_ms": 104.2
         },
         {
           "node": "finalize",
@@ -892,7 +892,7 @@
       "margin": 0.03633531928062439
     },
     "metrics": {
-      "latency_ms": 42579.5,
+      "latency_ms": 29862.7,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -908,10 +908,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },
@@ -968,22 +968,22 @@
         {
           "node": "triage",
           "detail": "route=requires_escalation via rule rules=['escalation:repeat_failure', 'escalation:documented_checks_exhausted']",
-          "duration_ms": 102.5
+          "duration_ms": 67.2
         },
         {
           "node": "retrieve",
           "detail": "5 passages, best_rerank=5.38, ids=['KB-004', 'CASE-1103', 'KB-004', 'KB-008', 'KB-007']",
-          "duration_ms": 176.4
+          "duration_ms": 170.2
         },
         {
           "node": "generate",
           "detail": "kind=escalation, 105 words, cited=['CASE-1103', 'KB-004', 'KB-008']",
-          "duration_ms": 8105.6
+          "duration_ms": 5464.1
         },
         {
           "node": "verify",
           "detail": "PASS grounding=0.41 unsupported=33%",
-          "duration_ms": 142.1
+          "duration_ms": 113.0
         },
         {
           "node": "finalize",
@@ -1082,7 +1082,7 @@
       "margin": 0.0
     },
     "metrics": {
-      "latency_ms": 8529.0,
+      "latency_ms": 5816.5,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -1098,10 +1098,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },
@@ -1163,17 +1163,17 @@
         {
           "node": "triage",
           "detail": "route=answerable via zero_shot rules=['zero_shot:below_similarity_floor_default_answerable']",
-          "duration_ms": 71.4
+          "duration_ms": 60.7
         },
         {
           "node": "retrieve",
           "detail": "0 passages, best_rerank=-6.02, ids=[]",
-          "duration_ms": 121.7
+          "duration_ms": 92.9
         },
         {
           "node": "safe_failure",
           "detail": "no passage in the supplied documentation was close enough to this question (triaged as 'answerable')",
-          "duration_ms": 210.6
+          "duration_ms": 154.4
         },
         {
           "node": "finalize",
@@ -1258,7 +1258,7 @@
       "margin": 0.10288667678833008
     },
     "metrics": {
-      "latency_ms": 405.2,
+      "latency_ms": 309.3,
       "models": {
         "device": "mps",
         "embedding_model": {
@@ -1274,10 +1274,10 @@
           "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
         },
         "load_times_ms": {
-          "embedder": 220.2,
-          "reranker": 144.4,
-          "generator": 4082.6,
-          "generator_warmup": 192.3
+          "embedder": 196.1,
+          "reranker": 140.6,
+          "generator": 6455.7,
+          "generator_warmup": 119.1
         }
       }
     },

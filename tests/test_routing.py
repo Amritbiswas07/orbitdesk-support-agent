@@ -223,6 +223,33 @@ class TestEndToEndPaths:
             assert result["trace"]["path"][-1] == "finalize"
 
 
+class TestStreaming:
+    """`answer_stream` backs the web UI. It must report the same path as
+    `answer` and always terminate with exactly one result event."""
+
+    def test_stream_emits_each_node_then_one_result(self, stub_agent):
+        agent = stub_agent()
+        events = list(agent.answer_stream("Refund my subscription", "T-stream"))
+
+        assert [e["type"] for e in events[:-1]] == ["node"] * (len(events) - 1)
+        assert events[-1]["type"] == "result"
+        assert [e["node"] for e in events[:-1]] == ["triage", "refuse", "finalize"]
+
+    def test_stream_and_invoke_agree_on_the_path(self, stub_agent):
+        question = "Our data sync is not working. Can you fix it?"
+        streamed = [e["node"] for e in stub_agent().answer_stream(question) if e["type"] == "node"]
+        invoked = stub_agent().answer(question)["trace"]["path"]
+        assert streamed == invoked
+
+    def test_stream_reports_the_revision_loop(self, stub_agent):
+        """The UI shows a 'revising' step, so `revise` must reach the client."""
+        agent = stub_agent(valid_json_response("Unverifiable claim about KB-999.", ["KB-999"]))
+        nodes = [e["node"] for e in agent.answer_stream("Can a Viewer create an API credential?")
+                 if e["type"] == "node"]
+        assert "revise" in nodes
+        assert nodes[-1] == "finalize"
+
+
 def _evidence(source_id: str = "KB-004") -> Evidence:
     return Evidence(
         source_id=source_id,

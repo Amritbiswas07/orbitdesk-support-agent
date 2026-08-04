@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OrbitDesk Support</title>
+<style>
+/* ------------------------------------------------------------------ tokens */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --border: #e3e6ea;
+  --border-strong: #d2d7de;
+  --ink: #14171c;
+  --ink-2: #4a525e;
+  --ink-3: #848d9a;
+  --accent: #4f46e5;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef0fe;
+  --shadow: 0 1px 2px rgba(16,20,28,.05), 0 8px 24px -12px rgba(16,20,28,.14);
+  --shadow-lg: 0 2px 4px rgba(16,20,28,.05), 0 20px 48px -20px rgba(16,20,28,.24);
+  --r-lg: 20px;
+  --r-md: 14px;
+  --ok: #0f9d6e; --ok-bg: #e6f7f0;
+  --warn: #b7791f; --warn-bg: #fdf5e4;
+  --info: #7c3aed; --info-bg: #f3edfe;
+  --stop: #d64545; --stop-bg: #fdecec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0f13;
+    --surface: #16191f;
+    --surface-2: #1d212a;
+    --border: #262b34;
+    --border-strong: #333a45;
+    --ink: #eef1f5;
+    --ink-2: #a9b2be;
+    --ink-3: #737d8a;
+    --accent: #7c7bf5;
+    --accent-ink: #0d0f13;
+    --accent-soft: #1e2036;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    --shadow-lg: 0 2px 4px rgba(0,0,0,.4), 0 20px 48px -20px rgba(0,0,0,.8);
+    --ok: #3ddc9a; --ok-bg: #10281f;
+    --warn: #e8b558; --warn-bg: #2a2314;
+    --info: #b49bfb; --info-bg: #221c33;
+    --stop: #f38080; --stop-bg: #2e1818;
+  }
+}
+
+/* ------------------------------------------------------------------- reset */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+
+/* ------------------------------------------------------------------ layout */
+.app { display: flex; flex-direction: column; height: 100dvh; }
+
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.mark {
+  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #12c2e9));
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.mark svg { width: 19px; height: 19px; }
+.brand { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.brand b { font-size: 14.5px; font-weight: 640; letter-spacing: -.01em; }
+.brand span { font-size: 11.5px; color: var(--ink-3); }
+
+.pill {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 9px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 11.5px; color: var(--ink-2); white-space: nowrap;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.dot.on { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.dot.err { background: var(--stop); box-shadow: 0 0 0 3px color-mix(in srgb, var(--stop) 22%, transparent); }
+
+.scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; }
+.thread { max-width: 760px; margin: 0 auto; padding: 28px 20px 8px; }
+
+/* ---------------------------------------------------------------- welcome */
+.welcome { padding: 40px 0 12px; animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.welcome h1 { margin: 0 0 8px; font-size: 25px; font-weight: 650; letter-spacing: -.022em; }
+.welcome p { margin: 0 0 24px; color: var(--ink-2); max-width: 52ch; }
+.chips { display: flex; flex-direction: column; gap: 9px; }
+.chip {
+  text-align: left; cursor: pointer;
+  padding: 13px 15px; border-radius: var(--r-md);
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--ink-2); font-size: 13.5px; line-height: 1.5;
+  transition: transform .16s, border-color .16s, box-shadow .16s, color .16s;
+}
+.chip:hover {
+  transform: translateY(-1px); color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  box-shadow: var(--shadow);
+}
+.chip:active { transform: translateY(0); }
+.chip b { display: block; color: var(--ink); font-weight: 570; margin-bottom: 2px; font-size: 14px; }
+
+/* ---------------------------------------------------------------- messages */
+.msg { display: flex; gap: 12px; margin-bottom: 22px; animation: rise .4s cubic-bezier(.2,.8,.2,1) both; }
+.msg.user { justify-content: flex-end; }
+
+.avatar {
+  width: 30px; height: 30px; border-radius: 10px; flex: none; margin-top: 2px;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #12c2e9));
+}
+.avatar svg { width: 16px; height: 16px; }
+
+.bubble {
+  max-width: 88%; padding: 13px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.msg.user .bubble {
+  background: var(--accent); color: var(--accent-ink);
+  border-color: transparent; border-bottom-right-radius: 7px;
+  max-width: 78%; box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.msg.agent .bubble { border-bottom-left-radius: 7px; }
+
+/* Paragraphs are real <p> elements rather than pre-wrapped text. With
+   white-space:pre-wrap the newlines used to join list markup rendered as
+   visible blank lines between every bullet. */
+.body { word-wrap: break-word; overflow-wrap: anywhere; }
+.body > p { margin: 0 0 10px; }
+.body > *:last-child { margin-bottom: 0; }
+.body strong { font-weight: 620; }
+.body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em;
+  background: var(--surface-2); border: 1px solid var(--border);
+  padding: 1px 5px; border-radius: 6px;
+}
+.msg.user .body code { background: rgba(255,255,255,.16); border-color: transparent; }
+.body ol, .body ul { margin: 9px 0; padding-left: 21px; }
+.body li { margin: 5px 0; }
+.body ol { counter-reset: n; list-style: none; padding-left: 0; }
+.body ol > li {
+  counter-increment: n; position: relative; padding-left: 30px;
+}
+.body ol > li::before {
+  content: counter(n); position: absolute; left: 0; top: 1px;
+  width: 20px; height: 20px; border-radius: 6px;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 11px; font-weight: 620;
+}
+
+/* ------------------------------------------------------------------ badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+}
+.badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge.answerable { color: var(--ok); background: var(--ok-bg); }
+.badge.requires_clarification { color: var(--warn); background: var(--warn-bg); }
+.badge.requires_escalation { color: var(--info); background: var(--info-bg); }
+.badge.out_of_scope, .badge.safe_failure { color: var(--stop); background: var(--stop-bg); }
+
+.notice {
+  display: flex; gap: 8px; margin-top: 12px; padding: 9px 12px;
+  border-radius: 10px; background: var(--warn-bg);
+  color: var(--warn); font-size: 12.5px; line-height: 1.5;
+}
+.notice svg { width: 14px; height: 14px; flex: none; margin-top: 3px; }
+
+/* ----------------------------------------------------------------- sources */
+.sources { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border); }
+.sources-h {
+  font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 9px;
+}
+.src { margin-bottom: 6px; }
+.src summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 9px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 12.5px; color: var(--ink-2);
+  transition: border-color .15s;
+}
+.src summary::-webkit-details-marker { display: none; }
+.src summary:hover { border-color: var(--border-strong); }
+.src summary b {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px; font-weight: 600; color: var(--accent);
+}
+.src summary .anchor {
+  color: var(--ink-3); font-size: 11.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.src summary .caret { margin-left: auto; transition: transform .2s; flex: none; }
+.src[open] summary .caret { transform: rotate(90deg); }
+.src p {
+  margin: 0; padding: 10px 12px 12px 13px;
+  color: var(--ink-2); font-size: 12.5px; line-height: 1.65;
+}
+
+/* -------------------------------------------------------------------- meta */
+.meta {
+  margin-top: 11px; display: flex; flex-wrap: wrap; gap: 5px 12px;
+  font-size: 11px; color: var(--ink-3);
+}
+.meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px; background: none; border: none; padding: 0; color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------- thinking */
+.thinking { display: flex; flex-direction: column; gap: 3px; min-width: 190px; }
+.step {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 12.5px; color: var(--ink-3);
+  padding: 3px 0;
+  animation: rise .3s ease both;
+}
+.step.done { color: var(--ink-2); }
+.step .tick { width: 15px; height: 15px; flex: none; display: grid; place-items: center; }
+.step .tick svg { width: 12px; height: 12px; color: var(--ok); }
+.spinner {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+
+/* ---------------------------------------------------------------- composer */
+.composer-wrap {
+  padding: 10px 20px 18px;
+  background: linear-gradient(to top, var(--bg) 62%, transparent);
+  position: sticky; bottom: 0;
+}
+.composer {
+  max-width: 760px; margin: 0 auto;
+  display: flex; align-items: flex-end; gap: 9px;
+  padding: 8px 8px 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  transition: border-color .18s, box-shadow .18s;
+}
+.composer:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--border-strong)); }
+.composer textarea {
+  flex: 1; border: none; outline: none; background: none; resize: none;
+  max-height: 168px; padding: 9px 0; line-height: 1.55;
+}
+.composer textarea::placeholder { color: var(--ink-3); }
+.send {
+  width: 36px; height: 36px; flex: none; border: none; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+.send svg { width: 17px; height: 17px; }
+.send:hover:not(:disabled) { transform: scale(1.07); }
+.send:disabled { opacity: .32; cursor: not-allowed; }
+.hint { max-width: 760px; margin: 9px auto 0; text-align: center; font-size: 11px; color: var(--ink-3); }
+
+@media (max-width: 600px) {
+  .thread { padding: 20px 14px 8px; }
+  .composer-wrap { padding: 8px 12px 12px; }
+  .bubble, .msg.user .bubble { max-width: 92%; }
+  .welcome { padding: 22px 0 8px; }
+  .welcome h1 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .scroll { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-28 12 12)"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <b>OrbitDesk Support</b>
+      <span>Answers from product documentation</span>
+    </div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
+  </header>
+
+  <div class="scroll" id="scroll">
+    <div class="thread" id="thread">
+      <div class="welcome" id="welcome">
+        <h1>How can we help?</h1>
+        <p>Ask about exports, connections, roles, API credentials or audit logs. Every answer is
+           built from the OrbitDesk documentation and cites its sources.</p>
+        <div class="chips">
+          <button class="chip" data-q="I am a read-only Viewer. Can I create an API credential for a reporting script?">
+            <b>Can a Viewer create an API credential?</b>Check what a role is permitted to do</button>
+          <button class="chip" data-q="Our daily dashboard exports stopped appearing at the expected time after an Admin changed the workspace timezone yesterday. The schedule still looks active. What should we check, and can the missed export be recovered?">
+            <b>Exports stopped after a timezone change</b>Troubleshoot a missed scheduled export</button>
+          <button class="chip" data-q="We already checked the dashboard, connections and destination. Two export runs in a row failed with render_failed. What should we do next, and what information is safe to send?">
+            <b>Two runs failed with render_failed</b>Find out what to collect before escalating</button>
+          <button class="chip" data-q="Our data sync is not working. Can you tell me how to fix it?">
+            <b>My data sync is not working</b>See how vague reports are handled</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="composer-wrap">
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Ask about OrbitDesk…" autocomplete="off"
+                enterkeyhint="send" aria-label="Message"></textarea>
+      <button class="send" id="send" type="submit" disabled aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <p class="hint">Runs entirely on this machine. The assistant cannot change accounts, issue refunds or contact anyone.</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const scroll = $('scroll'), thread = $('thread'), input = $('input'),
+      sendBtn = $('send'), form = $('form');
+
+const ICON_AGENT = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-28 12 12)"/></svg>';
+const ICON_TICK  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+const ICON_WARN  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+const ICON_CARET = '<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><path d="M9 18l6-6-6-6"/></svg>';
+
+/* Human labels for the graph nodes, so the progress list reads as a support
+   workflow rather than as internal function names. */
+const NODE_LABELS = {
+  triage:       'Understanding the request',
+  retrieve:     'Searching the documentation',
+  generate:     'Drafting an answer',
+  verify:       'Checking it against the sources',
+  revise:       'Revising — the first draft failed a check',
+  clarify:      'Preparing follow-up questions',
+  refuse:       'Checking what I am allowed to do',
+  safe_failure: 'Could not verify an answer',
+  finalize:     'Finishing up',
+};
+const ROUTE_LABELS = {
+  answerable: 'Answered', requires_clarification: 'Need more detail',
+  requires_escalation: 'Escalate', out_of_scope: 'Out of scope',
+  safe_failure: 'No verified answer',
+};
+
+const esc = (s) => s.replace(/[&<>"']/g, (c) =>
+  ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+/* Minimal, escape-first renderer: bold, inline code, and the bullet/numbered
+   lists the model actually produces. Deliberately not a full markdown parser. */
+function render(text) {
+  const inline = (s) => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  const blocks = [];
+  let list = null, items = [], para = [];           // 'ol' | 'ul' | null
+
+  const closeList = () => {
+    if (list) { blocks.push(`<${list}>${items.join('')}</${list}>`); list = null; items = []; }
+  };
+  const closePara = () => {
+    if (para.length) { blocks.push(`<p>${para.join('<br>')}</p>`); para = []; }
+  };
+
+  for (const raw of text.split('\n')) {
+    const line = raw.trimEnd();
+    const ol = line.match(/^\s*(\d+)[.)]\s+(.*)$/);
+    const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+
+    if (ol || ul) {
+      closePara();
+      const want = ol ? 'ol' : 'ul';
+      if (list !== want) { closeList(); list = want; }
+      items.push(`<li>${inline(ol ? ol[2] : ul[1])}</li>`);
+    } else if (!line.trim()) {
+      closeList(); closePara();
+    } else {
+      closeList();
+      para.push(inline(line));
+    }
+  }
+  closeList(); closePara();
+  return blocks.join('');
+}
+
+const atBottom = () => scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 140;
+function toBottom(force) {
+  if (force || atBottom()) requestAnimationFrame(() => { scroll.scrollTop = scroll.scrollHeight; });
+}
+
+function addUser(text) {
+  $('welcome')?.remove();
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="bubble"><div class="body">${esc(text)}</div></div>`;
+  thread.appendChild(el);
+  toBottom(true);
+}
+
+function addAgentShell() {
+  const el = document.createElement('div');
+  el.className = 'msg agent';
+  el.innerHTML = `<div class="avatar">${ICON_AGENT}</div>
+                  <div class="bubble"><div class="thinking"></div></div>`;
+  thread.appendChild(el);
+  toBottom(true);
+  return el;
+}
+
+function showStep(el, node) {
+  const box = el.querySelector('.thinking');
+  if (!box) return;
+  box.querySelectorAll('.step').forEach((s) => {
+    s.classList.add('done');
+    s.querySelector('.tick').innerHTML = ICON_TICK;
+  });
+  const step = document.createElement('div');
+  step.className = 'step';
+  step.innerHTML = `<span class="tick"><span class="spinner"></span></span>
+                    <span>${esc(NODE_LABELS[node] || node)}</span>`;
+  box.appendChild(step);
+  toBottom();
+}
+
+function fillAnswer(el, result) {
+  const r = result.response || {};
+  const cls = r.classification || 'answerable';
+  const bubble = el.querySelector('.bubble');
+
+  let html = `<span class="badge ${esc(cls)}">${esc(ROUTE_LABELS[cls] || cls)}</span>`;
+  html += `<div class="body">${render(r.answer || '')}</div>`;
+
+  for (const w of (r.warnings || [])) {
+    html += `<div class="notice">${ICON_WARN}<span>${esc(w)}</span></div>`;
+  }
+
+  const seen = new Set();
+  const sources = (r.sources || []).filter((s) => {
+    if (seen.has(s.passage)) return false;
+    seen.add(s.passage); return true;
+  });
+  if (sources.length) {
+    html += `<div class="sources"><div class="sources-h">${sources.length} source${sources.length > 1 ? 's' : ''}</div>`;
+    for (const s of sources) {
+      const i = (s.passage || '').indexOf(': ');
+      const anchor = i > -1 ? s.passage.slice(0, i) : (s.passage || '');
+      const excerpt = i > -1 ? s.passage.slice(i + 2) : '';
+      html += `<details class="src"><summary><b>${esc(s.source_id || '')}</b>
+               <span class="anchor">${esc(anchor)}</span>${ICON_CARET}</summary>
+               <p>${esc(excerpt)}</p></details>`;
+    }
+    html += `</div>`;
+  }
+
+  const t = result.trace || {}, m = result.metrics || {};
+  const bits = [];
+  if (t.path) bits.push(`<code>${esc(t.path.join(' → '))}</code>`);
+  if (t.revisions) bits.push(`${t.revisions} revision${t.revisions > 1 ? 's' : ''}`);
+  if (typeof r.confidence === 'number') bits.push(`confidence ${r.confidence.toFixed(2)}`);
+  if (m.latency_ms) bits.push(`${(m.latency_ms / 1000).toFixed(1)}s`);
+  if (bits.length) html += `<div class="meta">${bits.join('<span>·</span>')}</div>`;
+
+  bubble.innerHTML = html;
+  toBottom();
+}
+
+function fillError(el, message) {
+  el.querySelector('.bubble').innerHTML =
+    `<span class="badge safe_failure">Error</span>
+     <div class="body">${esc(message)}</div>`;
+  toBottom();
+}
+
+let busy = false;
+
+async function ask(question) {
+  if (busy || !question.trim()) return;
+  busy = true;
+  sendBtn.disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  addUser(question);
+  const el = addAgentShell();
+
+  try {
+    const res = await fetch('/api/chat/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: question }),
+    });
+    if (!res.ok || !res.body) throw new Error(`Server returned ${res.status}`);
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+
+      // SSE frames are separated by a blank line.
+      let cut;
+      while ((cut = buf.indexOf('\n\n')) !== -1) {
+        const frame = buf.slice(0, cut);
+        buf = buf.slice(cut + 2);
+        if (!frame.startsWith('data: ')) continue;
+
+        const ev = JSON.parse(frame.slice(6));
+        if (ev.type === 'node') showStep(el, ev.node);
+        else if (ev.type === 'result') fillAnswer(el, ev.result);
+        else if (ev.type === 'error') fillError(el, ev.message);
+      }
+    }
+  } catch (err) {
+    fillError(el, `Could not reach the agent — ${err.message}. Is the server still running?`);
+  } finally {
+    busy = false;
+    sendBtn.disabled = !input.value.trim();
+    input.focus();
+  }
+}
+
+/* ------------------------------------------------------------------ events */
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 168) + 'px';
+  sendBtn.disabled = busy || !input.value.trim();
+});
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value); }
+});
+
+form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) ask(chip.dataset.q);
+});
+
+(async function health() {
+  try {
+    const r = await fetch('/api/health');
+    const d = await r.json();
+    $('dot').className = 'dot on';
+    $('status').textContent = `Local · ${d.device}`;
+    $('status').title = `${d.generator} · ready in ${(d.startup_ms / 1000).toFixed(1)}s`;
+  } catch {
+    $('dot').className = 'dot err';
+    $('status').textContent = 'Offline';
+  }
+})();
+
+input.focus();
+</script>
+</body>
+</html>

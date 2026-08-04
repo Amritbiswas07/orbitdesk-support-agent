@@ -35,7 +35,7 @@ from __future__ import annotations
 import functools
 import logging
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from langgraph.graph import END, START, StateGraph
 
@@ -178,16 +178,49 @@ class SupportAgent:
         self.startup_ms = (time.perf_counter() - t0) * 1000
         log.info("agent ready in %.0f ms", self.startup_ms)
 
+    #: LangGraph's own supervisor: a third, framework-level guarantee that a
+    #: malformed graph terminates.
+    @property
+    def _config(self) -> dict[str, Any]:
+        return {"recursion_limit": SETTINGS.max_steps + 6}
+
     def answer(self, question: str, question_id: str = "ad-hoc") -> dict[str, Any]:
         t0 = time.perf_counter()
-        # recursion_limit is LangGraph's own supervisor: a third, framework-level
-        # guarantee that a malformed graph terminates.
-        final = self.graph.invoke(
-            new_state(question, question_id),
-            config={"recursion_limit": SETTINGS.max_steps + 6},
-        )
-        latency_ms = (time.perf_counter() - t0) * 1000
+        final = self.graph.invoke(new_state(question, question_id), config=self._config)
+        return self._build_result(final, question, question_id, (time.perf_counter() - t0) * 1000)
 
+    def answer_stream(self, question: str, question_id: str = "web") -> Iterator[dict[str, Any]]:
+        """Same run as `answer`, but yields each node as it completes.
+
+        A question takes 10-40 s on this hardware, so the chat UI needs to show
+        real progress rather than an indefinite spinner. `stream_mode="values"`
+        hands back the whole merged state after every node; the newly appended
+        `node_trace` entries are exactly the nodes that just ran.
+
+        Yields `{"type": "node", ...}` events, then one `{"type": "result", ...}`.
+        """
+        t0 = time.perf_counter()
+        emitted = 0
+        final: dict[str, Any] = {}
+
+        for snapshot in self.graph.stream(
+            new_state(question, question_id), config=self._config, stream_mode="values"
+        ):
+            final = snapshot
+            trace = snapshot.get("node_trace", [])
+            for event in trace[emitted:]:
+                yield {"type": "node", "node": event.node, "detail": event.detail,
+                       "duration_ms": event.duration_ms}
+            emitted = len(trace)
+
+        yield {
+            "type": "result",
+            "result": self._build_result(final, question, question_id, (time.perf_counter() - t0) * 1000),
+        }
+
+    def _build_result(
+        self, final: dict[str, Any], question: str, question_id: str, latency_ms: float
+    ) -> dict[str, Any]:
         response = final.get("response", {})
         trace = [e.to_dict() for e in final.get("node_trace", [])]
         return {
