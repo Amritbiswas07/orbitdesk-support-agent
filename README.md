@@ -80,7 +80,7 @@ other, and is kept only as a low-RAM fallback.
 
 ### Measured on the development machine
 
-Apple MacBook Air (M2, 8 cores, 16 GB unified memory), macOS 15.1, PyTorch 2.8 on Metal (MPS).
+Apple MacBook Air (M2, 8 cores, 16 GB unified memory), macOS 26.1, PyTorch 2.8 on Metal (MPS).
 
 Measured with `models --load` and `demo --save`:
 

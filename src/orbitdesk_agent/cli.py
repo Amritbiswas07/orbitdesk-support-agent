@@ -13,8 +13,30 @@ import logging
 import os
 import sys
 import time
+import warnings
 from pathlib import Path
 from typing import Any
+
+def _silence_langgraph_notice() -> None:
+    """Hide LangGraph's pending-deprecation notice about a default it plans to
+    change. Nothing here relies on that default, and the notice is otherwise the
+    first thing printed on every run.
+
+    The import order matters: `langchain_core` re-registers its own warning
+    filters when it loads, which overrides anything set earlier. So it has to be
+    imported *first*, and the filter registered after it.
+
+    This lives in the CLI, not the library — suppressing warnings on someone
+    else's behalf is an application decision.
+    """
+    try:
+        import langchain_core._api.deprecation  # noqa: F401
+    except ImportError:  # pragma: no cover - langgraph always ships it
+        return
+    warnings.filterwarnings("ignore", category=PendingDeprecationWarning)
+
+
+_silence_langgraph_notice()
 
 from .config import OUTPUT_DIR, SAMPLE_QUESTIONS_PATH
 from .render import render
