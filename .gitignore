@@ -11,5 +11,4 @@ __pycache__/
 hf_cache/
 .claude/
 
-# Personal recording notes, not part of the deliverable.
-docs/video_script.md
+
