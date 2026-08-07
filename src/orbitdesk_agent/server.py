@@ -19,8 +19,11 @@ happening.
 
 from __future__ import annotations
 
+import errno
 import json
 import logging
+import socket
+import sys
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -169,6 +172,30 @@ class ChatHandler(BaseHTTPRequestHandler):
                 pass
 
 
+def check_port_free(host: str, port: int) -> None:
+    """Exit with an actionable message if the port is taken.
+
+    Called *before* the models load, because otherwise a busy port costs five
+    seconds of loading before failing. EADDRINUSE is the one predictable failure
+    of this command — almost always an earlier `serve` still running — and a
+    stack trace tells the user nothing they can act on.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE:
+                raise
+            print(
+                f"\n  Port {port} is already in use — most likely an earlier `serve` still running.\n\n"
+                f"    Stop it:          pkill -f 'orbitdesk_agent.*serve'\n"
+                f"    Or pick another:  python -m orbitdesk_agent serve --port {port + 1}\n",
+                file=sys.stderr,
+            )
+            raise SystemExit(1) from None
+
+
 def serve(
     agent: SupportAgent | None = None,
     host: str = "127.0.0.1",
@@ -186,6 +213,7 @@ def serve(
     ChatHandler.agent = agent
     ChatHandler.lock = threading.Lock()
 
+    check_port_free(host, port)
     httpd = ThreadingHTTPServer((host, port), ChatHandler)
     url = f"http://{host}:{port}"
     print(f"\n  OrbitDesk Support demo → {url}\n  Press Ctrl+C to stop.\n", flush=True)

@@ -227,8 +227,10 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 def cmd_serve(args: argparse.Namespace) -> int:
     """Serve the demo chat UI on localhost."""
-    from .server import serve
+    from .server import check_port_free, serve
 
+    # Before loading 3 GB of models, not after.
+    check_port_free(args.host, args.port)
     agent = _build_agent(args)
     serve(agent=agent, host=args.host, port=args.port, open_browser=not args.no_browser)
     return 0
